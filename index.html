@@ -63,6 +63,9 @@ textarea.in{min-height:72px;resize:vertical}
 .sitem:hover{background:var(--bg)}.sitem.on{background:var(--pri-l);color:var(--pri-d);font-weight:600}
 .sitem .cnt{margin-left:auto;font-size:12px;font-weight:600;background:var(--bad);color:#fff;border-radius:99px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center}
 .sfoot{border-top:1px solid var(--line);padding:10px}
+.sitem.shl{height:auto;min-height:40px;padding:7px 10px;white-space:normal;line-height:1.25}.sitem.shl span{display:flex;flex-direction:column}.sitem.shl small{font-size:11.5px;color:var(--mut);font-weight:400}
+.side.mini .sitem.shl span{display:none}
+.menu a.mi{text-decoration:none;color:inherit}.menu a.mi svg:last-child{margin-left:auto;color:var(--mut)}
 .side.mini{--side:72px}.side.mini .sitem span,.side.mini .sitem .cnt,.side.mini .sgrp,.side.mini .brand b{display:none}.side.mini .sitem{justify-content:center}
 .main{margin-left:var(--side);min-height:100vh;transition:margin .15s}
 .side.mini~.main{margin-left:72px}
@@ -208,7 +211,7 @@ body.field{overflow:hidden}
 
 /* ---------- responsive (PRD 6.5) ---------- */
 @media (max-width:1279px){.msgs{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.tsearch{width:220px}}
-@media (max-width:1023px){.brand{padding:0 8px;justify-content:center}.brand img{height:26px;max-width:56px;object-fit:contain}.side{--side:72px}.side .sitem span,.side .sitem .cnt,.side .sgrp,.side .brand b{display:none}.side .sitem{justify-content:center}.main{margin-left:72px}.grid2{grid-template-columns:minmax(0,1fr)}.page{padding:20px 16px 40px}.tbar{padding:0 16px}}
+@media (max-width:1023px){.side .sitem.shl span{display:none}.brand{padding:0 8px;justify-content:center}.brand img{height:26px;max-width:56px;object-fit:contain}.side{--side:72px}.side .sitem span,.side .sitem .cnt,.side .sgrp,.side .brand b{display:none}.side .sitem{justify-content:center}.main{margin-left:72px}.grid2{grid-template-columns:minmax(0,1fr)}.page{padding:20px 16px 40px}.tbar{padding:0 16px}}
 @media (max-width:767px){
   .side{display:none}.main,.side.mini~.main{margin-left:0}
   .tbar{height:56px;padding:0 12px}.tbar h1{font-size:17px}.tsearch{display:none}
@@ -249,7 +252,7 @@ const TASKS_API = 'https://script.google.com/macros/s/AKfycbydef8G6aaxfIyQgwJ_84
 const FIELD_API = 'https://script.google.com/macros/s/AKfycbxgNOAHAa7v1LmnoklvbeHt2kGYBB_7Bq2tqI-8yJQT73VZXgjytt6J_JOetGF5CU4c/exec';
 const FIELD_APP = '../Sarola-Database/?embed=1';   // Field Data screen (same website, isliye login wahan bhi chalta hai)
 const PROJECT = 'Project Sarola';
-const VER = '2 Nov · v5';
+const VER = '26 Nov · v6';
 /* =============================================================== */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -278,6 +281,8 @@ const I = {
   plus: sv('<path d="M12 5v14M5 12h14"/>'), edit: sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), trash: sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   phone: sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
   copy: sv('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>'),
+  folder: sv('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  sheet: sv('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/>'), ext: sv('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
   send: sv('<path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/>'), msg: sv('<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>')
 };
 
@@ -296,7 +301,7 @@ const dueTxt = t => { const d = t.daysLeft; if (d === '' || d == null) return '<
 const initials = n => String(n || '?').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
 const ROLE = { A: 'Accountable', R: 'Responsible', C: 'Consulted', I: 'Informed' };
 
-let S = { token: ls.get('ts_token') || '', code: ls.get('ts_code') || '', me: null, dash: null, field: null, team: [], sync: false, draft: {}, t0: Date.now(), msgs: null, ed: null, person: '',
+let S = { token: ls.get('ts_token') || '', code: ls.get('ts_code') || '', me: null, dash: null, field: null, team: [], sync: false, draft: {}, t0: Date.now(), sheets: null, msgs: null, ed: null, person: '',
   stale: false, err: '', scope: 'mine', filter: 'all', tview: ls.get('pms_tview') || 'list', q: '', menu: '', pick: {}, mini: ls.get('pms_mini') === '1' };
 
 /* ---------------- API ---------------- */
@@ -369,15 +374,22 @@ async function refresh(quiet) {
 }
 /* Boot ke baad peeche se: Field data pehle se load (khulte hi turant dikhe), coordinator ke messages + team list */
 function afterBoot() {
-  ensureFrame();
+  ensureFrame(); loadSheets();
   if (isMgr()) setTimeout(() => { if (!S.msgs) loadMsgs(); if (!S.team.length) api('team').then(t => { S.team = t; ls.set('pms_team', JSON.stringify(t)) }).catch(() => { }) }, 1500);
 }
+/* Judi hui Google Sheets ke link: server sirf permission wale ko bhejta hai (Team tab me "Sheet Access" = TRUE, warna Krishan Sir / Bhavesh) */
+async function loadSheets() {
+  if (S.sheets == null) try { S.sheets = JSON.parse(ls.get('pms_sheets_' + S.code)) } catch (e) { }
+  try { const r = await api('sheets'); S.sheets = r.sheets || [] } catch (e) { if (/Unknown action/.test(e.message)) S.sheets = []; else return }
+  ls.set('pms_sheets_' + S.code, S.sheets.length ? JSON.stringify(S.sheets) : null); render();
+}
+const sheetLinks = cls => (S.sheets || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener" title="Open ${esc(x.name)} in a new tab">${x.kind === 'folder' ? I.folder : I.sheet}<span>${esc(x.name)}<small>${esc(x.note || '')}</small></span>${cls === 'sitem' ? '' : I.ext}</a>`).join('');
 function ensureFrame() { const fw = $('#fwrap'); if (fw && !$('#ff')) fw.innerHTML = `<iframe class="frame" id="ff" src="${FIELD_APP}" title="Field data" allow="microphone"></iframe>` }
 // Field app (iframe) apna data sfd_cache me rakhta hai: wahi se Overview ka Field card, alag call nahi
 addEventListener('storage', e => { if (e.key === 'sfd_cache' && e.newValue && S.me) { try { S.field = JSON.parse(e.newValue) } catch (x) { } if (route().view !== 'field') render() } });
 function logout(msg) {
-  ['ts_token', 'ts_pin', 'ts_me_' + S.code, 'pms_me_' + S.code, 'pms_dash', 'sfd_cache'].forEach(k => ls.set(k, null));
-  S = Object.assign(S, { token: '', me: null, dash: null, field: null, msgs: null, ed: null, person: '', menu: '', draft: {} }); history.replaceState(null, '', location.pathname); renderLogin(msg);
+  ['ts_token', 'ts_pin', 'ts_me_' + S.code, 'pms_me_' + S.code, 'pms_sheets_' + S.code, 'pms_dash', 'sfd_cache'].forEach(k => ls.set(k, null));
+  S = Object.assign(S, { sheets: null, token: '', me: null, dash: null, field: null, msgs: null, ed: null, person: '', menu: '', draft: {} }); history.replaceState(null, '', location.pathname); renderLogin(msg);
 }
 
 /* ---------------- login (PRD 6.4 A) ---------------- */
@@ -424,6 +436,7 @@ function render() {
   side.innerHTML = `<div class="brand"><img src="logo.png" alt="" onerror="this.remove()"><b>Akshardham PMS</b></div>
     <nav class="snav"><div class="sgrp">${esc(PROJECT)}</div>
       ${NAV().map(([k, l, ic, c]) => `<a class="sitem ${r.view === k ? 'on' : ''}" href="#/${k}" ${r.view === k ? 'aria-current="page"' : ''} title="${l}">${ic}<span>${l}</span>${c ? `<em class="cnt">${c}</em>` : ''}</a>`).join('')}
+      ${(S.sheets || []).length ? `<div class="sgrp">Connected sheets</div>${sheetLinks('sitem shl')}` : ''}
     </nav>
     <div class="sfoot"><button class="sitem" onclick="toggleMini()" title="${S.mini ? 'Expand' : 'Collapse'} sidebar">${S.mini ? I.expand : I.collapse}<span>Collapse</span></button></div>`;
   $('#tbar').innerHTML = `<button class="tback" onclick="go('overview')" aria-label="Back to home">${I.collapse}Back</button><div style="min-width:0"><div class="crumb">${esc(crumb)}</div><h1>${esc(title)}</h1></div>
@@ -453,6 +466,7 @@ document.addEventListener('click', e => { if (S.menu && !e.target.closest('.menu
 function menuHTML() {
   if (S.menu === 'me') return `<div class="menu" role="menu"><h4>${esc(S.me.naam)}<small style="display:block;font-weight:400;color:var(--mut)">${isMgr() ? 'Coordinator' : 'Team member'} · ${esc(S.me.today)}</small></h4>
     ${!isMgr() && S.me.coordinator && S.me.coordinator.mobile ? `<a class="mi" href="tel:${esc(S.me.coordinator.mobile)}" style="text-decoration:none;color:inherit">${I.phone}<span>Call ${esc(S.me.coordinator.naam)}<small>Coordinator</small></span></a>` : ''}
+    ${(S.sheets || []).length ? `<div class="mi" style="cursor:default;padding-bottom:4px"><small style="font-weight:600;text-transform:uppercase;letter-spacing:.05em">Connected sheets</small></div>${sheetLinks('mi')}` : ''}
     <button class="mi" onclick="logout()">${I.logout}<span>Sign out</span></button><div class="mi" style="cursor:default"><small>App version ${VER}</small></div></div>`;
   const items = [...toAccept().map(t => [t, 'Review and accept', I.help]), ...pendingReport().map(t => [t, 'Report due today', I.report]), ...toVerify().map(t => [t, 'Waiting for your verification', I.check])];
   return `<div class="menu" role="menu"><h4>Notifications</h4>${items.length ? items.slice(0, 8).map(([t, w, ic]) => `<button class="mi" onclick="S.menu='';go('tasks','${esc(t.id)}')">${ic}<span>${esc(t.kaam)}<small>${w} · ${esc(t.id)}</small></span></button>`).join('')
