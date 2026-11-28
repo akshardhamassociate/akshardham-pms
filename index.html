@@ -63,9 +63,17 @@ textarea.in{min-height:72px;resize:vertical}
 .sitem:hover{background:var(--bg)}.sitem.on{background:var(--pri-l);color:var(--pri-d);font-weight:600}
 .sitem .cnt{margin-left:auto;font-size:12px;font-weight:600;background:var(--bad);color:#fff;border-radius:99px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center}
 .sfoot{border-top:1px solid var(--line);padding:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:end}
+.atts{border:1px solid var(--line);border-radius:var(--rc);margin:10px 0}
+.atts>button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;font-weight:600;font-size:14px;text-align:left}
+.atts>button .cnt2{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px}
+.atts .al{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:14px;text-decoration:none;color:var(--pri-d)}
+.atts .al svg:last-child{margin-left:auto;color:var(--mut)}
+.shc{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--pri-d);font-weight:600}.shc svg{width:14px;height:14px}
 .sitem.shl{height:auto;min-height:40px;padding:7px 10px;white-space:normal;line-height:1.25}.sitem.shl span{display:flex;flex-direction:column}.sitem.shl small{font-size:11.5px;color:var(--mut);font-weight:400}
 .side.mini .sitem.shl span{display:none}
-.menu a.mi{text-decoration:none;color:inherit}.menu a.mi svg:last-child{margin-left:auto;color:var(--mut)}
+.menu a.mi{text-decoration:none;color:inherit}.menu button.mi svg:last-child{margin-left:0}
+@media (max-width:767px){.desk-only{display:none}}.menu a.mi svg:last-child{margin-left:auto;color:var(--mut)}
 .side.mini{--side:72px}.side.mini .sitem span,.side.mini .sitem .cnt,.side.mini .sgrp,.side.mini .brand b{display:none}.side.mini .sitem{justify-content:center}
 .main{margin-left:var(--side);min-height:100vh;transition:margin .15s}
 .side.mini~.main{margin-left:72px}
@@ -155,6 +163,11 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 
 /* ---------- drawer (task detail) ---------- */
 .scrim{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:50}
+.drawer.wide{width:min(1180px,100%)}
+.sv{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.sv iframe{flex:1;width:100%;border:0;background:#fff}
+.svhelp{font-size:12.5px;color:var(--mut);padding:6px 20px;border-top:1px solid var(--line);background:#fff}
+.svabout{font-size:13.5px;color:#344054;margin:6px 0 0;line-height:1.5}.svabout b{color:var(--ink)}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;z-index:51;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(16,24,40,.12)}
 .dh{display:flex;gap:10px;align-items:flex-start;padding:18px 20px;border-bottom:1px solid var(--line)}
 .dh h3{margin:2px 0 6px;font-size:18px;line-height:1.3}
@@ -213,6 +226,8 @@ body.field{overflow:hidden}
 @media (max-width:1279px){.msgs{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.tsearch{width:220px}}
 @media (max-width:1023px){.side .sitem.shl span{display:none}.brand{padding:0 8px;justify-content:center}.brand img{height:26px;max-width:56px;object-fit:contain}.side{--side:72px}.side .sitem span,.side .sitem .cnt,.side .sgrp,.side .brand b{display:none}.side .sitem{justify-content:center}.main{margin-left:72px}.grid2{grid-template-columns:minmax(0,1fr)}.page{padding:20px 16px 40px}.tbar{padding:0 16px}}
 @media (max-width:767px){
+  .drawer.wide{top:0;max-height:none;border-radius:0}
+  .svabout{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.svabout.full{display:block}
   .side{display:none}.main,.side.mini~.main{margin-left:0}
   .tbar{height:56px;padding:0 12px}.tbar h1{font-size:17px}.tsearch{display:none}
   .page{padding:16px 12px calc(88px + env(safe-area-inset-bottom))}
@@ -252,7 +267,7 @@ const TASKS_API = 'https://script.google.com/macros/s/AKfycbydef8G6aaxfIyQgwJ_84
 const FIELD_API = 'https://script.google.com/macros/s/AKfycbxgNOAHAa7v1LmnoklvbeHt2kGYBB_7Bq2tqI-8yJQT73VZXgjytt6J_JOetGF5CU4c/exec';
 const FIELD_APP = '../Sarola-Database/?embed=1';   // Field Data screen (same website, isliye login wahan bhi chalta hai)
 const PROJECT = 'Project Sarola';
-const VER = '26 Nov · v6';
+const VER = '28 Nov · v8';
 /* =============================================================== */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -313,7 +328,7 @@ async function post(url, body) {
   if (!j.ok) throw new Error(j.error || 'Something went wrong');
   return j.data;
 }
-const WRITES = ['accept', 'report', 'verify', 'taskSave', 'taskDelete'];
+const WRITES = ['accept', 'report', 'verify', 'taskSave', 'taskDelete', 'taskLinks'];
 const api = (action, p) => post(TASKS_API, Object.assign({ action }, S.token ? { token: S.token } : {}, WRITES.includes(action) && isMgr() ? { withDash: true } : {}, p || {}));
 function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = bad ? 'bad' : ''; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, bad ? 5000 : 2600) }
 const isAuthErr = e => /Login|PIN|Code galat/i.test(e.message);
@@ -323,7 +338,7 @@ const VIEWS = ['overview', 'tasks', 'report', 'messages', 'field'];
 const route = () => { const p = location.hash.replace(/^#\/?/, '').split('/'); let v = VIEWS.includes(p[0]) ? p[0] : 'overview';
   if (v === 'messages' && !isMgr()) v = 'overview'; return { view: v, task: p[1] ? decodeURIComponent(p[1]) : '', edit: p[2] === 'edit' || p[1] === 'new' } };
 const go = (view, task, sub) => { location.hash = '#/' + view + (task ? '/' + encodeURIComponent(task) : '') + (sub ? '/' + sub : '') };
-addEventListener('hashchange', () => render());
+addEventListener('hashchange', () => { if (S.sv && route().task) S.sv = null; render() });
 
 /* ---------------- data ---------------- */
 const myTasks = () => (S.me && S.me.tasks) || [];
@@ -332,9 +347,13 @@ const toReport = () => myTasks().filter(t => t.canReport && !t.needsAccept);
 const toVerify = () => myTasks().filter(t => t.canVerify);
 const dashTask = id => (isMgr() && S.dash && S.dash.tasks.find(t => t.id === id)) || null;
 const tel = (m, who) => m ? `<a class="call" href="tel:${esc(m)}" aria-label="Call ${esc(who || '')}" onclick="event.stopPropagation()">${I.phone}</a>` : '';
-const pendingReport = () => toReport().filter(t => !t.reportedToday);
+const waiting = t => !!(t.waitUntil && !t.reportedToday);   // report me di gayi Next date abhi aayi nahi
+const pendingReport = () => toReport().filter(t => !t.reportedToday && !waiting(t));
 const notifCount = () => toAccept().length + pendingReport().length + toVerify().length;
 const isMgr = () => S.me && S.me.isCoordinator;
+const prettyD = y => { const p = String(y || '').split('-'); return p.length === 3 ? Number(p[2]) + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1] : y };
+const linksOf = t => (t && (t.links || (dashTask(t.id) || {}).links)) || [];   // server sirf Admin ko links bhejta hai
+const shCount = t => S.me && S.me.sheetAdmin && linksOf(t).length ? ` <span class="shc" title="Attached sheets">${I.sheet}${linksOf(t).length}</span>` : '';
 function allTasks() { return isMgr() && S.dash ? S.dash.tasks : [] }
 function taskById(id) { return myTasks().find(t => t.id === id) || allTasks().find(t => t.id === id) }
 
@@ -383,13 +402,50 @@ async function loadSheets() {
   try { const r = await api('sheets'); S.sheets = r.sheets || [] } catch (e) { if (/Unknown action/.test(e.message)) S.sheets = []; else return }
   ls.set('pms_sheets_' + S.code, S.sheets.length ? JSON.stringify(S.sheets) : null); render();
 }
-const sheetLinks = cls => (S.sheets || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener" title="Open ${esc(x.name)} in a new tab">${x.kind === 'folder' ? I.folder : I.sheet}<span>${esc(x.name)}<small>${esc(x.note || '')}</small></span>${cls === 'sitem' ? '' : I.ext}</a>`).join('');
+/* Sheet ki jaankari: kis bare me hai, kaun bharta hai (naam se; app ke code me sheet ka link/ID nahi rakha) */
+const SHEET_INFO = {
+  'Sarola-Project-Task-Tracker': ['All Project Sarola tasks and reporting. <b>Master_Tasks</b>: every task with owner, deadline and status · <b>Team</b>: members, codes, PINs, mobile · <b>Acceptance_Log</b> · <b>Daily_Reports</b>: daily reports, next dates, proofs · <b>Daily_Messages</b>: morning and evening WhatsApp messages · <b>Task_Log</b>: who added or edited tasks.', 'Filled by this app (Tasks, Daily report, Messages)'],
+  'SAROLA FIELD DATABASE': ['Field data for Sarola and nearby villages: Villages, People, Shops, Connections, Real estate, Events, Organisations, Politics, Vendors, Tasks, Options. <b>Targets</b> sets the completion %, <b>Guide</b> is the in-app guide, <b>AudioLog</b> keeps voice entries.', 'Filled from Field data in this app'],
+  'Task photo proofs': ['Photos uploaded with daily reports. One file per report, named date_task_person.', 'Filled when someone adds a photo to a report']
+};
+// Google ka link -> app ke andar dikhne wala link (Sheets/Docs editor, Drive folder/file). Baaki: sirf nayi tab.
+function embedUrl(u) {
+  let m = String(u).match(/^https:\/\/docs\.google\.com\/(spreadsheets|document|presentation)\/d\/([\w-]+)/);
+  if (m) return `https://docs.google.com/${m[1]}/d/${m[2]}/edit?rm=minimal` + ((String(u).match(/[#&?]gid=(\d+)/) || [])[1] ? '#gid=' + String(u).match(/[#&?]gid=(\d+)/)[1] : '');
+  if ((m = String(u).match(/^https:\/\/docs\.google\.com\/forms\/d\/(e\/)?([\w-]+)/))) return `https://docs.google.com/forms/d/${m[1] || ''}${m[2]}/viewform?embedded=true`;
+  if ((m = String(u).match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/))) return `https://drive.google.com/embeddedfolderview?id=${m[1]}#grid`;
+  if ((m = String(u).match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/))) return `https://drive.google.com/file/d/${m[1]}/preview`;
+  return '';
+}
+/* Sheet right side me (task jaisa panel). S.sv = { name, url, about, note } */
+function openSheet(src, i, taskId) {
+  const x = src === 'task' ? linksOf(taskById(taskId) || { id: taskId })[i] : (S.sheets || [])[i];
+  if (!x) return;
+  const info = SHEET_INFO[x.name] || [];
+  const t = taskId && taskById(taskId);
+  S.sv = { name: x.name, url: x.url, note: x.note || '', about: info[0] || (t ? `Attached to task <b>${esc(t.id)}</b>: ${esc(t.kaam)}` : esc(x.note || 'Google file')), fill: info[1] || '', back: taskId || '' };
+  S.menu = ''; render();
+}
+function closeSheet() { const back = S.sv && S.sv.back; S.sv = null; if (back) redraw(); else render() }
+function renderSheet() {
+  const v = S.sv, src = embedUrl(v.url), box = $('#drw'); box.dataset.key = 'sheet:' + v.url;
+  if (box.querySelector('#svf') && box.querySelector('#svf').dataset.u === v.url) return;   // khula hai to dobara load mat karo
+  box.innerHTML = `<div class="scrim" onclick="closeSheet()"></div><aside class="drawer wide" role="dialog" aria-modal="true" aria-labelledby="svt">
+    <div class="dh"><div style="flex:1;min-width:0"><div class="crumb">${v.back ? 'Attached sheet · ' + esc(v.back) : 'Connected sheet'}${v.fill ? ' · ' + esc(v.fill) : ''}</div>
+      <h3 id="svt">${I.sheet.replace('<svg', '<svg style="display:inline;vertical-align:-4px;margin-right:6px"')}${esc(v.name)}</h3><p class="svabout" onclick="this.classList.toggle('full')">${v.about}</p></div>
+      <div style="display:flex;gap:6px;align-items:flex-start"><a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener" title="Open in a new tab">${I.ext}<span class="desk-only">New tab</span></a>
+      <button class="ibtn" onclick="closeSheet()" aria-label="Close">${I.x}</button></div></div>
+    <div class="sv">${src ? `<iframe id="svf" data-u="${esc(v.url)}" src="${esc(src)}" title="${esc(v.name)}" allow="clipboard-write"></iframe>
+      <div class="svhelp">If the sheet asks you to sign in or stays blank, use <b>New tab</b>. You need access to the sheet in your Google account.</div>`
+      : `<div class="empty"><b>This link can't open inside the app</b><a href="${esc(v.url)}" target="_blank" rel="noopener">Open it in a new tab</a></div>`}</div></aside>`;
+}
+const sheetLinks = cls => (S.sheets || []).map((x, i) => [x, i]).filter(([x]) => /^https:\/\//.test(x.url)).map(([x, i]) => `<button class="${cls}" onclick="openSheet('all',${i})" title="${esc(x.name)}">${x.kind === 'folder' ? I.folder : I.sheet}<span>${esc(x.name)}<small>${esc(x.note || '')}</small></span></button>`).join('');
 function ensureFrame() { const fw = $('#fwrap'); if (fw && !$('#ff')) fw.innerHTML = `<iframe class="frame" id="ff" src="${FIELD_APP}" title="Field data" allow="microphone"></iframe>` }
 // Field app (iframe) apna data sfd_cache me rakhta hai: wahi se Overview ka Field card, alag call nahi
 addEventListener('storage', e => { if (e.key === 'sfd_cache' && e.newValue && S.me) { try { S.field = JSON.parse(e.newValue) } catch (x) { } if (route().view !== 'field') render() } });
 function logout(msg) {
   ['ts_token', 'ts_pin', 'ts_me_' + S.code, 'pms_me_' + S.code, 'pms_sheets_' + S.code, 'pms_dash', 'sfd_cache'].forEach(k => ls.set(k, null));
-  S = Object.assign(S, { sheets: null, token: '', me: null, dash: null, field: null, msgs: null, ed: null, person: '', menu: '', draft: {} }); history.replaceState(null, '', location.pathname); renderLogin(msg);
+  S = Object.assign(S, { sv: null, sheets: null, token: '', me: null, dash: null, field: null, msgs: null, ed: null, person: '', menu: '', draft: {} }); history.replaceState(null, '', location.pathname); renderLogin(msg);
 }
 
 /* ---------------- login (PRD 6.4 A) ---------------- */
@@ -457,7 +513,8 @@ function render() {
   // Form me kuch likha hai to background refresh drawer ko dobara nahi banata (likha hua bacha rahe)
   const box = $('#drw'), key = r.task + (r.edit ? '/edit' : '');
   const typed = !!r.task && box.dataset.key === key && (r.edit ? !!box.querySelector('#ek') : [...box.querySelectorAll('textarea,input:not([type=file])')].some(x => x.value.trim()) || !!(box.querySelector('#rp') && $('#rp').files.length));
-  if (!typed) renderDrawer(r.task, r.edit);
+  if (S.sv) renderSheet();
+  else if (!typed) renderDrawer(r.task, r.edit);
 }
 const redraw = () => { const b = $('#drw'); if (b) b.dataset.key = '-'; render() };
 function toggleMini() { S.mini = !S.mini; ls.set('pms_mini', S.mini ? '1' : '0'); render() }
@@ -604,8 +661,8 @@ function scoped() {
 }
 const FILTERS = [['all', 'All', () => true], ['open', 'Open', t => open_(t.status)], ['late', 'Overdue', t => open_(t.status) && t.daysLeft !== '' && t.daysLeft < 0],
   ['Blocked', 'Blocked', t => t.status === 'Blocked'], ['Verify Pending', 'Awaiting verification', t => t.status === 'Verify Pending'],
-  ['norep', 'Not reported today', t => open_(t.status) && (t.today || []).some(x => !x.status)], ['noowner', 'No owner', t => t.noOwner],
-  ['accept', 'To accept', t => t.needsAccept], ['report', 'To report', t => t.canReport && !t.needsAccept && !t.reportedToday], ['Done', 'Done', t => t.status === 'Done']];
+  ['norep', 'Not reported today', t => open_(t.status) && (t.today || []).some(x => !x.status && !x.wait)], ['noowner', 'No owner', t => t.noOwner],
+  ['accept', 'To accept', t => t.needsAccept], ['report', 'To report', t => t.canReport && !t.needsAccept && !t.reportedToday && !waiting(t)], ['Done', 'Done', t => t.status === 'Done']];
 const MINE_ONLY = ['accept', 'report'], ALL_ONLY = ['norep', 'noowner'];
 function vTasks() {
   if (!isMgr()) S.scope = 'mine';
@@ -615,10 +672,10 @@ function vTasks() {
   const fn = FILTERS.find(f => f[0] === S.filter)[2], list = base.filter(fn).sort((a, b) => (open_(b.status) - open_(a.status)) || ((a.daysLeft === '' ? 999 : a.daysLeft) - (b.daysLeft === '' ? 999 : b.daysLeft)));
   const roleTags = t => (t.roles || []).filter(x => x === 'A' || x === 'R').map(x => `<span class="role">${ROLE[x]}</span>`).join(' ');
   const empty = `<div class="card empty"><b>${S.q ? 'No tasks match your search' : 'No tasks here'}</b>${S.q ? 'Try a different name or task ID.' : 'Try another filter.'}</div>`;
-  const row = t => `<tr onclick="go('tasks','${esc(t.id)}')"><td class="tid">${esc(t.id)}</td><td><div class="ttl">${esc(t.kaam)}</div>${t.status === 'Blocked' ? `<span class="blk">${I.block}Blocked</span>` : ''}</td>
+  const row = t => `<tr onclick="go('tasks','${esc(t.id)}')"><td class="tid">${esc(t.id)}</td><td><div class="ttl">${esc(t.kaam)}</div>${t.status === 'Blocked' ? `<span class="blk">${I.block}Blocked</span>` : ''}${shCount(t)}</td>
     <td>${esc(t.aNames || '—')}</td><td>${esc(t.rNames || '—')}</td><td>${dueTxt(t)}</td><td>${stBadge(t.status)}</td><td>${t.priority === 'High' ? '<span class="badge s-nd">High</span>' : '<span class="due">Normal</span>'}</td></tr>`;
   const card = t => `<button class="card tcard" onclick="go('tasks','${esc(t.id)}')"><div class="row"><span class="ttl">${esc(t.kaam)}</span>${stBadge(t.status)}</div>
-    <div class="meta"><span class="tid" style="font-weight:600">${esc(t.id)}</span>${dueTxt(t)}${t.priority === 'High' ? '<span class="badge s-nd">High</span>' : ''}${roleTags(t)}${t.needsAccept ? '<span class="badge s-wip">To accept</span>' : ''}${t.canReport && !t.needsAccept && !t.reportedToday ? '<span class="badge s-wip">Report due</span>' : ''}</div></button>`;
+    <div class="meta"><span class="tid" style="font-weight:600">${esc(t.id)}</span>${dueTxt(t)}${t.priority === 'High' ? '<span class="badge s-nd">High</span>' : ''}${roleTags(t)}${t.needsAccept ? '<span class="badge s-wip">To accept</span>' : ''}${t.canReport && !t.needsAccept && !t.reportedToday && !waiting(t) ? '<span class="badge s-wip">Report due</span>' : ''}${waiting(t) ? `<span class="due">Next update ${esc(prettyD(t.waitUntil))}</span>` : ''}${shCount(t)}</div></button>`;
   const body = !list.length ? empty : S.tview === 'board'
     ? `<div class="board">${ORDER.map(s => { const L = list.filter(t => t.status === s); return `<section class="col" aria-label="${ST[s][0]}"><h4>${ST[s][0]}<span class="num">${L.length}</span></h4>${L.map(card).join('') || '<div class="empty" style="padding:12px;font-size:13px">None</div>'}</section>` }).join('')}</div>`
     : `<div class="card desk"><table class="t"><thead><tr><th>ID</th><th>Task</th><th>Accountable</th><th>Responsible</th><th>Due</th><th>Status</th><th>Priority</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div><div class="mcards">${list.map(card).join('')}</div>`;
@@ -634,16 +691,17 @@ function setView(v) { S.tview = v; ls.set('pms_tview', v); render() }
 
 /* ---------------- Daily report (PRD 6.4 E) ---------------- */
 function vReport() {
-  const L = toReport(), done = L.filter(t => t.reportedToday), due = L.filter(t => !t.reportedToday && t.mustReport), asA = L.filter(t => !t.reportedToday && !t.mustReport);
+  const all = toReport(), later = all.filter(waiting), L = all.filter(t => !waiting(t)), done = L.filter(t => t.reportedToday), due = L.filter(t => !t.reportedToday && t.mustReport), asA = L.filter(t => !t.reportedToday && !t.mustReport);
   const card = t => `<button class="card tcard" onclick="go('report','${esc(t.id)}')"><div class="row"><span class="ttl">${esc(t.kaam)}</span>${t.reportedToday ? stBadge(t.reportedToday.status) : t.status !== 'Not Started' ? stBadge(t.status) : '<span class="badge s-wip">Not submitted</span>'}</div>
-      <div class="meta"><span class="tid" style="font-weight:600">${esc(t.id)}</span>${dueTxt(t)}</div>${t.reportedToday ? `<p style="margin:8px 0 0;font-size:13.5px;color:#344054">${esc(t.reportedToday.kya)}</p>` : ''}</button>`;
+      <div class="meta"><span class="tid" style="font-weight:600">${esc(t.id)}</span>${dueTxt(t)}${waiting(t) ? `<span class="due">Next update ${esc(prettyD(t.waitUntil))}</span>` : ''}</div>${t.reportedToday ? `<p style="margin:8px 0 0;font-size:13.5px;color:#344054">${esc(t.reportedToday.kya)}</p>` : ''}</button>`;
   return `<div class="phead"><div><h2>Today's report</h2><p>${esc(S.me.today)} · ${done.length} of ${L.length} submitted · due by 6 PM</p></div></div>
   ${acceptBanner()}
-  ${L.length ? `<div class="card" style="margin-bottom:8px"><div class="cb"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px"><b>${done.length === L.length ? 'All reports submitted. Well done!' : `${L.length - done.length} report${L.length - done.length > 1 ? 's' : ''} left`}</b><span class="num">${done.length}/${L.length}</span></div>
-      <div class="bar" style="height:10px"><i style="width:${done.length / L.length * 100}%;background:var(--ok)"></i></div></div></div>
+  ${all.length ? (!L.length ? '' : `<div class="card" style="margin-bottom:8px"><div class="cb"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px"><b>${done.length === L.length ? 'All reports submitted. Well done!' : `${L.length - done.length} report${L.length - done.length > 1 ? 's' : ''} left`}</b><span class="num">${done.length}/${L.length}</span></div>
+      <div class="bar" style="height:10px"><i style="width:${done.length / L.length * 100}%;background:var(--ok)"></i></div></div></div>`) + `
     ${due.length ? `<div class="sec">Report due (${due.length})</div>` + due.map(card).join('') : ''}
     ${asA.length ? `<div class="sec">You are accountable (${asA.length})</div><p class="hint" style="margin:-4px 2px 10px">Your team reports on these. You can add an update too.</p>` + asA.map(card).join('') : ''}
-    ${done.length ? `<div class="sec">Reported today (${done.length})</div>` + done.map(card).join('') : ''}`
+    ${done.length ? `<div class="sec">Reported today (${done.length})</div>` + done.map(card).join('') : ''}
+    ${later.length ? `<div class="sec">Next update later (${later.length})</div><p class="hint" style="margin:-4px 2px 10px">You gave a later next date. You can still report early.</p>` + later.map(card).join('') : ''}`
   : `<div class="card empty"><b>No reports due today</b>${toAccept().length ? 'Accept your assigned tasks first, then they appear here.' : 'You have no open tasks to report on.'}</div>`}`;
 }
 
@@ -661,13 +719,20 @@ function renderDrawer(id, edit) {
     ${mine.doubtPending ? `<div class="box"><b>Your question (waiting)</b>${esc(mine.doubtPending)}</div>` : ''}
     <label class="f" for="dq">Question <small>(only if something is unclear)</small></label><textarea class="in" id="dq" placeholder="What is unclear?"></textarea>
     <div class="brow"><button class="btn" onclick="doAccept('${esc(t.id)}','Doubt')">Ask question</button><button class="btn ok" onclick="doAccept('${esc(t.id)}','Accepted')">${I.check}Accept task</button></div></div>`;
-  else if (mine && mine.canReport && !mine.reportedToday) { const pk = S.pick[t.id] || '';
-    actions = `<div class="act"><h4>Today's report</h4><p>Takes under a minute. Due by 6 PM.</p>
-    <div class="stg" role="radiogroup" aria-label="Status today">${[['Done', 'Work complete'], ['WIP', 'Some progress'], ['Not Done', 'No progress today'], ['Blocked', 'Stuck, need help']].map(([s, sub]) =>
-      `<button class="st ${pk === s ? 'on' : ''}" role="radio" aria-checked="${pk === s}" onclick="pickSt('${esc(t.id)}','${s}',this)"><i style="background:${ST[s][2]}"></i><span>${ST[s][0].replace(' today', '')}<small style="display:block;font-weight:400;color:var(--mut);font-size:12px">${sub}</small></span></button>`).join('')}</div>
-    <label class="f" for="rk">What did you do today?</label><textarea class="in" id="rk" placeholder="Two lines are enough">${esc((S.draft[t.id] || {}).kya || '')}</textarea>
-    <label class="f" for="rn">Next step <small>(optional)</small></label><input class="in" id="rn" placeholder="What will you do tomorrow?" value="${esc((S.draft[t.id] || {}).kal || '')}">
-    <label class="f" for="rb" id="rbl">${pk === 'Blocked' ? 'What is blocking you? Who can help?' : 'Blocker or help needed <small>(optional)</small>'}</label><textarea class="in" id="rb" placeholder="Blocker or help needed">${esc((S.draft[t.id] || {}).ruk || '')}</textarea>
+  else if (mine && mine.canReport && !mine.reportedToday) { const pk = S.pick[t.id] || '', dr = S.draft[t.id] || {}, isA = (mine.roles || []).includes('A');
+    // Accountable ka "Done" seedha complete hota hai; Responsible ka Done verify ke liye Accountable ke paas jaata hai
+    const opts = isA ? [['Done', 'Complete, no verification'], ['WIP', 'Work moving'], ['Blocked', 'Stuck, need help']]
+      : [['Done', 'Send for verification'], ['WIP', 'Work moving'], ['Not Done', 'No progress today'], ['Blocked', 'Stuck, need help']];
+    const lbl = s => s === 'WIP' ? 'Progress' : ST[s][0].replace(' today', '');
+    actions = `<div class="act"><h4>Today's report</h4><p>${esc(S.me.today)} (date is added automatically) · report to <b>${esc(mine.reportTo || t.aNames || '—')}</b></p>
+    <div class="stg" role="radiogroup" aria-label="Status today">${opts.map(([s, sub]) =>
+      `<button class="st ${pk === s ? 'on' : ''}" role="radio" aria-checked="${pk === s}" onclick="pickSt('${esc(t.id)}','${s}',this)"><i style="background:${ST[s][2]}"></i><span>${lbl(s)}<small style="display:block;font-weight:400;color:var(--mut);font-size:12px">${sub}</small></span></button>`).join('')}</div>
+    <label class="f" for="rk">What did you do today?</label><textarea class="in" id="rk" placeholder="Two lines are enough">${esc(dr.kya || '')}</textarea>
+    <div class="two"><div><label class="f" for="rn">Next step <small>(optional)</small></label><input class="in" id="rn" placeholder="What will you do next?" value="${esc(dr.kal || '')}"></div>
+      <div><label class="f" for="rd">Next date <small>(optional)</small></label><input class="in" id="rd" type="date" min="${nextMin()}" max="${nextMax()}" value="${esc(dr.nd || '')}"></div></div>
+    <p class="hint" style="margin:6px 0 0">Leave the date empty if you will update tomorrow. A later date pauses daily reminders till then, and moves the deadline if it is later.</p>
+    <label class="f" for="rb" id="rbl">${pk === 'Blocked' ? 'What is blocking you?' : 'Blocker <small>(optional)</small>'}</label><textarea class="in" id="rb" placeholder="What is stopping the work?">${esc(dr.ruk || '')}</textarea>
+    <label class="f" for="rh">Help needed <small>(optional: what help, from whom)</small></label><input class="in" id="rh" placeholder="e.g. Need land papers from Krishan Sir" value="${esc(dr.help || '')}">
     <label class="f">Photo proof <small>(optional)</small></label><label class="filein">${I.camera}<span id="pn">Add a photo</span><input type="file" id="rp" accept="image/*" onchange="$('#pn').textContent=this.files[0]?this.files[0].name:'Add a photo'"></label>
     <button class="btn pri block" id="rbtn" onclick="doReport('${esc(t.id)}')">Submit report</button></div>` }
   else if (mine && mine.reportedToday) actions = `<div class="act"><h4>Reported today ${stBadge(mine.reportedToday.status)}</h4><p style="margin:6px 0 0">${esc(mine.reportedToday.kya)}</p></div>`;
@@ -679,20 +744,36 @@ function renderDrawer(id, edit) {
       <button class="ibtn" onclick="go('${back}')" aria-label="Close">${I.x}</button></div>
     <div class="db">
       ${actions && !(mine && mine.needsAccept) ? actions : ''}
-      <dl class="kv" ${actions && !(mine && mine.needsAccept) ? 'style="margin-top:16px"' : ''}><dt>Due</dt><dd>${(d => !t.deadline || d.includes('>' + esc(t.deadline) + '<') ? d : esc(t.deadline) + ' · ' + d)(dueTxt(t))}</dd><dt>Accountable</dt><dd>${esc(t.aNames || '—')}</dd><dt>Responsible</dt><dd>${esc(t.rNames || '—')}</dd></dl>
+      <dl class="kv" ${actions && !(mine && mine.needsAccept) ? 'style="margin-top:16px"' : ''}><dt>Due</dt><dd>${(d => !t.deadline || d.includes('>' + esc(t.deadline) + '<') ? d : esc(t.deadline) + ' · ' + d)(dueTxt(t))}</dd><dt>Days</dt><dd>${(t.din !== '' && t.din != null) || (dt && dt.din !== '') ? esc(t.din != null && t.din !== '' ? t.din : dt.din) + ' days' : '—'}</dd><dt>Priority</dt><dd>${t.priority === 'High' ? '<span class="badge s-nd">High</span>' : esc(t.priority || 'Normal')}</dd>
+        <dt>Accountable</dt><dd>${esc(t.aNames || '—')}</dd><dt>Responsible</dt><dd>${esc(t.rNames || '—')}</dd><dt>Report to</dt><dd><b>${esc((mine && mine.reportTo) || t.aNames || '—')}</b></dd></dl>
+      ${S.me.sheetAdmin ? attachedBox(t) : ''}
       ${t.done ? `<div class="box"><b>Done when</b>${esc(t.done)}</div>` : ''}
       ${t.steps ? `<div class="box"><b>How to do it</b>${esc(t.steps)}</div>` : ''}
       ${t.note ? `<div class="box" style="background:var(--warn-l)"><b>Note</b>${esc(t.note)}</div>` : ''}
-      ${last ? `<div class="box"><b>Last report · ${esc(last.date)} · ${esc(last.naam)}</b>${stBadge(last.status)}<br>${esc(last.kya)}${last.kal ? '<br><span style="color:var(--mut)">Next: ' + esc(last.kal) + '</span>' : ''}${last.rukawat ? '<br><span style="color:var(--bad-t)">Blocker: ' + esc(last.rukawat) + '</span>' : ''}${last.proof ? `<br><a href="${esc(last.proof)}" target="_blank" rel="noopener">View proof</a>` : ''}</div>` : '<div class="box"><b>Last report</b>No report yet</div>'}
+      ${last ? `<div class="box"><b>Last report · ${esc(last.date)} · ${esc(last.naam)}</b>${stBadge(last.status)}<br>${esc(last.kya)}${last.kal ? '<br><span style="color:var(--mut)">Next: ' + esc(last.kal) + '</span>' : ''}${last.nextDate ? '<br><span style="color:var(--mut)">Next date: ' + esc(last.nextDate) + '</span>' : ''}${last.rukawat ? '<br><span style="color:var(--bad-t)">Blocker: ' + esc(last.rukawat) + '</span>' : ''}${last.help ? '<br><span style="color:var(--warn-t)">Help needed: ' + esc(last.help) + '</span>' : ''}${last.proof ? `<br><a href="${esc(last.proof)}" target="_blank" rel="noopener">View proof</a>` : ''}</div>` : '<div class="box"><b>Last report</b>No report yet</div>'}
       ${dt && (dt.today || []).length && open_(dt.status) ? `<div class="box"><b>Today's reports</b><div class="who">${dt.today.map(x => `<span class="badge ${x.status ? ST[x.status][1] : 's-ns'}">${esc(x.naam)}: ${x.status ? esc(ST[x.status][0]) : 'not yet'}</span>`).join('')}</div></div>` : ''}
       ${dt && dt.noOwner ? '<div class="box" style="background:var(--bad-l);color:var(--bad-t)"><b style="color:var(--bad-t)">No owner</b>Choose an accountable and a responsible person (Edit).</div>' : ''}
       ${dt ? `<div class="brow" style="margin-top:0"><button class="btn" onclick="go('tasks','${esc(t.id)}','edit')">${I.edit}Edit</button><button class="btn danger" id="delbtn" onclick="delTask('${esc(t.id)}')">${I.trash}Delete</button></div>` : ''}
       ${actions ? (mine && mine.needsAccept ? actions : '') : `<p style="color:var(--mut);font-size:13.5px">${mine && mine.canReport ? '' : mine ? 'You are kept informed on this task.' : 'You are not on this task.'} ${mine && mine.canReport ? '' : 'Only the accountable and responsible people can report on it.'}</p>`}
     </div></aside>`;
 }
+/* Task ki judi sheets: sirf Admin (server bhi sirf Admin ko links bhejta hai). Click karke khulti hain. */
+function attachedBox(t) {
+  const L = linksOf(t), open = S.attOpen === t.id, edit = S.attEdit === t.id;
+  return `<div class="atts"><button onclick="S.attOpen=S.attOpen==='${esc(t.id)}'?'':'${esc(t.id)}';S.attEdit='';redraw()" aria-expanded="${open}">${I.sheet}Attached sheets<span class="cnt2">${L.length ? L.length + ' linked' : 'none'} ${open ? '▴' : '▾'}</span></button>
+    ${open ? L.map((x, i) => `<button class="al" style="width:100%;text-align:left" onclick="openSheet('task',${i},'${esc(t.id)}')">${I.sheet}<span>${esc(x.name)}</span>${I.expand}</button>`).join('') + (edit
+      ? `<div style="padding:10px 12px;border-top:1px solid var(--line)"><label class="f" for="lk" style="margin-top:0">One per line: <small>Name | https://link</small></label>
+         <textarea class="in" id="lk" rows="3" placeholder="Budget sheet | https://docs.google.com/spreadsheets/d/...">${esc(L.map(x => x.name + ' | ' + x.url).join('\n'))}</textarea>
+         <div class="brow"><button class="btn" onclick="S.attEdit='';redraw()">Cancel</button><button class="btn pri" id="lkb" onclick="saveLinks('${esc(t.id)}')">Save links</button></div></div>`
+      : `<div style="padding:8px 12px;border-top:1px solid var(--line)"><button class="btn" style="height:34px" onclick="S.attEdit='${esc(t.id)}';redraw()">${I.edit}${L.length ? 'Edit links' : 'Add a sheet link'}</button></div>`) : ''}</div>`;
+}
+async function saveLinks(id) {
+  const links = $('#lk').value;
+  await withBusy('#lkb', async () => { const r = await api('taskLinks', { taskId: id, links }); applyMe(r); S.attEdit = ''; toast(r.saved ? `${r.saved} link${r.saved > 1 ? 's' : ''} saved` : 'Links removed'); redraw() });
+}
 function pickSt(id, st, el) {   // status chuno bina form dobara banaye
   S.pick[id] = st; [...el.parentNode.children].forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-checked', b === el) });
-  $('#rbl').innerHTML = st === 'Blocked' ? 'What is blocking you? Who can help?' : 'Blocker or help needed <small>(optional)</small>';
+  $('#rbl').innerHTML = st === 'Blocked' ? 'What is blocking you?' : 'Blocker <small>(optional)</small>';
 }
 async function withBusy(btn, fn) { const b = btn && $(btn); if (b) { b.disabled = true } try { await fn() } catch (e) { if (isAuthErr(e)) return logout(e.message); toast(e.message, 1) } finally { if (b && document.contains(b)) b.disabled = false } }
 async function doAccept(id, resp) {
@@ -701,15 +782,19 @@ async function doAccept(id, resp) {
   toast(resp === 'Doubt' ? 'Question sent to the coordinator' : 'Task accepted');
   await optimistic(t => t.id === id && Object.assign({}, t, resp === 'Doubt' ? { doubtPending: doubt } : { needsAccept: false }), () => api('accept', { items: [{ taskId: id, response: resp, doubt }] }));
 }
+const ymdPlus = n => { const p = String(S.me.todayYmd || '').split('-').map(Number), d = p.length === 3 ? new Date(Date.UTC(p[0], p[1] - 1, p[2])) : new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) };
+const nextMin = () => ymdPlus(1), nextMax = () => ymdPlus(60);
 async function doReport(id) {
-  const status = S.pick[id], kya = $('#rk').value.trim(), kal = $('#rn').value.trim(), ruk = $('#rb').value.trim(), f = $('#rp').files[0];
+  const status = S.pick[id], kya = $('#rk').value.trim(), kal = $('#rn').value.trim(), ruk = $('#rb').value.trim(), help = $('#rh').value.trim(), nd = $('#rd').value, f = $('#rp').files[0];
   if (!status) return toast('Choose a status', 1); if (kya.length < 3) return toast('Write what you did today', 1); if (status === 'Blocked' && !ruk) return toast('Write what is blocking you', 1);
+  if (nd && (nd < nextMin() || nd > nextMax())) return toast('Next date must be between tomorrow and 60 days from today', 1);
   let photo = null; if (f) { const b = $('#rbtn'); b.disabled = true; b.textContent = 'Preparing photo…'; try { photo = await compress(f) } catch (e) { b.disabled = false; b.textContent = 'Submit report'; return toast(e.message, 1) } }
-  const view = route().view; S.draft[id] = { kya, kal, ruk }; go(view);
+  const view = route().view; S.draft[id] = { kya, kal, ruk, help, nd }; go(view);
   toast(photo ? 'Report sent. Uploading photo…' : 'Report sent');
   await optimistic(t => t.id === id && Object.assign({}, t, { reportedToday: { status, kya }, status: status === 'Done' ? 'Verify Pending' : status }),
-    async () => { const r = await api('report', { taskId: id, status, kya, kal, rukawat: ruk, photo }); delete S.pick[id]; delete S.draft[id];
-      if (photo || r.status === 'Verify Pending') toast(r.status === 'Verify Pending' ? 'Report saved. The accountable person will verify.' : 'Report and photo saved'); return r },
+    async () => { const r = await api('report', { taskId: id, status, kya, kal, rukawat: ruk, help, nextDate: nd, photo }); delete S.pick[id]; delete S.draft[id];
+      if (r.extended) toast(`Report saved. Deadline moved to ${prettyD(r.extended)}.`);
+      else if (photo || r.status === 'Verify Pending') toast(r.status === 'Verify Pending' ? 'Report saved. The accountable person will verify.' : 'Report and photo saved'); return r },
     () => { toast('Report not sent. Your text is kept, please submit again.', 1); go(view, id) });
 }
 async function doVerify(id, decision) {
@@ -816,7 +901,7 @@ function compress(file) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res({ name: file.name, type: 'image/jpeg', data: c.toDataURL('image/jpeg', .72).split(',')[1] }) };
     img.onerror = () => rej(new Error('Could not open the photo. Try another one.')); img.src = url });
 }
-document.addEventListener('keydown', e => { const r = route(); if (e.key === 'Escape' && r.task) r.edit && r.task !== 'new' ? go(r.view, r.task) : go(r.view) });
+document.addEventListener('keydown', e => { const r = route(); if (e.key === 'Escape' && S.sv) return closeSheet(); if (e.key === 'Escape' && r.task) r.edit && r.task !== 'new' ? go(r.view, r.task) : go(r.view) });
 
 boot();
 </script>
